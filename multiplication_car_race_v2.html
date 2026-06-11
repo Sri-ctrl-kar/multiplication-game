@@ -1,0 +1,368 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #game { padding: 16px; max-width: 680px; font-family: var(--font-sans); }
+  #header { text-align: center; margin-bottom: 12px; }
+  #header h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  #header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+
+  #setup { text-align: center; padding: 20px; }
+  #setup p { font-size: 15px; color: var(--color-text-secondary); margin-bottom: 12px; }
+  #table-select { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
+  #table-select button {
+    width: 44px; height: 44px; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-primary);
+    font-size: 15px; font-weight: 500; cursor: pointer;
+    color: var(--color-text-primary); transition: all 0.15s;
+  }
+  #table-select button.selected { background: #185FA5; color: #fff; border-color: #185FA5; }
+  #start-btn {
+    padding: 10px 32px; font-size: 16px; font-weight: 500;
+    background: #185FA5; color: #fff; border: none;
+    border-radius: var(--border-radius-md); cursor: pointer;
+  }
+  #start-btn:hover { background: #0C447C; }
+
+  #score-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .score-card {
+    flex: 1; background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md); padding: 8px 12px; text-align: center;
+  }
+  .score-label { font-size: 12px; color: var(--color-text-secondary); }
+  .score-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+
+  #road {
+    background: #2e2e2e; border-radius: 12px; padding: 12px 10px;
+    position: relative; overflow: hidden; margin-bottom: 6px;
+  }
+  .road-stripe {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    height: 4px; background: rgba(255,255,255,0.18); border-radius: 2px;
+    width: 32px;
+  }
+  #track { position: relative; height: 60px; display: flex; align-items: center; }
+  #car-container {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    transition: left 0.7s cubic-bezier(.4,0,.2,1);
+  }
+  #car { font-size: 34px; display: block; line-height: 1; }
+  #flag { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 26px; }
+
+  #progress-bar { height: 6px; background: var(--color-border-tertiary); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  #progress-fill { height: 100%; background: #185FA5; border-radius: 3px; transition: width 0.7s ease; width: 0; }
+
+  #dot-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid var(--color-border-secondary);
+    background: var(--color-background-secondary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; transition: all 0.2s;
+    color: var(--color-text-secondary);
+  }
+  .dot.correct { background: #1D9E75; border-color: #1D9E75; color: #fff; }
+  .dot.wrong { background: #D85A30; border-color: #D85A30; color: #fff; }
+
+  #feedback {
+    text-align: center; font-size: 15px; font-weight: 500;
+    min-height: 26px; margin-bottom: 8px; padding: 6px 12px;
+    border-radius: var(--border-radius-md); transition: all 0.2s;
+  }
+  #feedback.correct { background: #EAF3DE; color: #3B6D11; }
+  #feedback.wrong { background: #FAECE7; color: #993C1D; }
+
+  #question-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 20px; text-align: center; margin-bottom: 10px;
+  }
+  #question-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  #question { font-size: 38px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 14px; }
+  #answer-input {
+    width: 120px; font-size: 28px; text-align: center;
+    padding: 8px; border-radius: var(--border-radius-md);
+    border: 2px solid var(--color-border-secondary);
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary); outline: none;
+  }
+  #answer-input:focus { border-color: #185FA5; }
+  #submit-btn {
+    display: block; margin: 14px auto 0;
+    padding: 10px 40px; font-size: 16px; font-weight: 500;
+    background: #1D9E75; color: #fff; border: none;
+    border-radius: var(--border-radius-md); cursor: pointer;
+  }
+  #submit-btn:hover { background: #0F6E56; }
+
+  #win-screen {
+    text-align: center; padding: 24px;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+  }
+  #win-emoji { font-size: 58px; display: block; margin-bottom: 10px; }
+  #win-title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+  #win-msg { color: var(--color-text-secondary); margin-bottom: 12px; font-size: 15px; }
+  #final-score { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 16px; }
+  #wrong-list { text-align: left; margin: 0 auto 16px; max-width: 320px; }
+  #wrong-list h3 { font-size: 14px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .wrong-item {
+    font-size: 14px; padding: 5px 10px; background: #FAECE7;
+    border-radius: var(--border-radius-md); margin-bottom: 5px;
+    color: #993C1D;
+  }
+  #play-again {
+    padding: 10px 32px; font-size: 15px; font-weight: 500;
+    background: #185FA5; color: #fff; border: none;
+    border-radius: var(--border-radius-md); cursor: pointer;
+  }
+  .hidden { display: none !important; }
+</style>
+
+<div id="game">
+  <div id="header">
+    <h1>Multiplication Race 🚗</h1>
+    <p>Answer 10 questions to drive your car to the finish line!</p>
+  </div>
+
+  <div id="setup">
+    <p>Choose a multiplication table to practice:</p>
+    <div id="table-select"></div>
+    <button id="start-btn" onclick="startGame()">Start Race!</button>
+  </div>
+
+  <div id="gameplay" class="hidden">
+    <div id="score-row">
+      <div class="score-card">
+        <div class="score-label">Correct</div>
+        <div class="score-val" id="correct-count">0</div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Table</div>
+        <div class="score-val" id="table-display">-</div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Question</div>
+        <div class="score-val" id="q-count">1/10</div>
+      </div>
+    </div>
+
+    <div id="road">
+      <div id="track">
+        <div id="car-container" style="left:0%">
+          <span id="car">🚗</span>
+        </div>
+        <span id="flag">🏁</span>
+      </div>
+    </div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+
+    <div id="dot-row"></div>
+
+    <div id="feedback"></div>
+
+    <div id="question-card">
+      <div id="question-label">What is the answer?</div>
+      <div id="question">_ × _ = ?</div>
+      <input type="number" id="answer-input" min="0" max="1000" placeholder="?" autocomplete="off" />
+      <button id="submit-btn" onclick="submitAnswer()">Check Answer</button>
+    </div>
+  </div>
+
+  <div id="win-screen" class="hidden">
+    <span id="win-emoji">🏆</span>
+    <div id="win-title"></div>
+    <div id="win-msg"></div>
+    <div id="final-score"></div>
+    <div id="wrong-list"></div>
+    <button id="play-again" onclick="resetGame()">Play Again</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 10;
+  let selectedTable = null;
+  let currentQ = 0;
+  let correctCount = 0;
+  let questions = [];
+  let wrongAnswers = [];
+
+  function buildSetup() {
+    const sel = document.getElementById('table-select');
+    for (let i = 1; i <= 20; i++) {
+      const btn = document.createElement('button');
+      btn.textContent = i;
+      btn.onclick = () => selectTable(i, btn);
+      sel.appendChild(btn);
+    }
+    buildRoadStripes();
+    buildDots();
+  }
+
+  function buildRoadStripes() {
+    const road = document.getElementById('road');
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement('div');
+      s.className = 'road-stripe';
+      s.style.left = (i * 48 + 10) + 'px';
+      road.insertBefore(s, road.firstChild);
+    }
+  }
+
+  function buildDots() {
+    const row = document.getElementById('dot-row');
+    row.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.id = 'dot-' + i;
+      d.textContent = i + 1;
+      row.appendChild(d);
+    }
+  }
+
+  function selectTable(n, btn) {
+    selectedTable = n;
+    document.querySelectorAll('#table-select button').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function generateQuestions() {
+    const pool = [];
+    for (let b = 1; b <= 10; b++) pool.push(b);
+    pool.sort(() => Math.random() - 0.5);
+    const extra = [];
+    for (let b = 1; b <= 10; b++) extra.push(b);
+    extra.sort(() => Math.random() - 0.5);
+    const combined = [...pool, ...extra].slice(0, TOTAL);
+    return combined.map(b => ({ a: selectedTable, b: b, ans: selectedTable * b }));
+  }
+
+  function startGame() {
+    if (!selectedTable) { alert('Please choose a multiplication table first!'); return; }
+    currentQ = 0; correctCount = 0; wrongAnswers = [];
+    questions = generateQuestions();
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('win-screen').classList.add('hidden');
+    document.getElementById('gameplay').classList.remove('hidden');
+    document.getElementById('table-display').textContent = selectedTable;
+    document.getElementById('correct-count').textContent = 0;
+    document.getElementById('car-container').style.transition = 'none';
+    document.getElementById('car-container').style.left = '0%';
+    document.getElementById('progress-fill').style.width = '0';
+    setTimeout(() => {
+      document.getElementById('car-container').style.transition = 'left 0.7s cubic-bezier(.4,0,.2,1)';
+    }, 60);
+    buildDots();
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = '';
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    const input = document.getElementById('answer-input');
+    input.value = '';
+    input.disabled = false;
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = '';
+    const q = questions[currentQ];
+    document.getElementById('question').textContent = q.a + ' × ' + q.b + ' = ?';
+    document.getElementById('q-count').textContent = (currentQ + 1) + '/' + TOTAL;
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function submitAnswer() {
+    const input = document.getElementById('answer-input');
+    const val = parseInt(input.value);
+    if (isNaN(val) || input.value.trim() === '') { input.focus(); return; }
+    input.disabled = true;
+    document.getElementById('submit-btn').disabled = true;
+
+    const q = questions[currentQ];
+    const isCorrect = (val === q.ans);
+    const dot = document.getElementById('dot-' + currentQ);
+
+    if (isCorrect) {
+      correctCount++;
+      dot.classList.add('correct');
+      dot.textContent = '✓';
+      document.getElementById('correct-count').textContent = correctCount;
+      showFeedback(true, null, null);
+      moveCar(correctCount);
+    } else {
+      dot.classList.add('wrong');
+      dot.textContent = '✗';
+      wrongAnswers.push({ q: q.a + ' × ' + q.b, correct: q.ans, given: val });
+      showFeedback(false, q.ans, val);
+    }
+
+    currentQ++;
+    if (currentQ >= TOTAL) {
+      setTimeout(showEnd, 1300);
+    } else {
+      setTimeout(nextQuestion, 1400);
+    }
+  }
+
+  function showFeedback(correct, rightAns, givenAns) {
+    const fb = document.getElementById('feedback');
+    if (correct) {
+      fb.textContent = '🎉 Correct! Your car moves forward!';
+      fb.className = 'correct';
+    } else {
+      fb.textContent = '❌ Wrong! You typed ' + givenAns + ' — the correct answer is ' + rightAns + '. Score: ' + correctCount + '/' + currentQ;
+      fb.className = 'wrong';
+    }
+  }
+
+  function moveCar(n) {
+    const pct = (n / TOTAL) * 78;
+    document.getElementById('car-container').style.left = pct + '%';
+    document.getElementById('progress-fill').style.width = ((n / TOTAL) * 100) + '%';
+  }
+
+  function showEnd() {
+    document.getElementById('gameplay').classList.add('hidden');
+    const win = document.getElementById('win-screen');
+    win.classList.remove('hidden');
+    const pct = Math.round((correctCount / TOTAL) * 100);
+    let emoji = correctCount === TOTAL ? '🏆' : correctCount >= 7 ? '🌟' : correctCount >= 5 ? '😊' : '💪';
+    let title = correctCount === TOTAL ? 'Perfect! You reached the finish line!' : correctCount >= 7 ? 'Great race! Almost there!' : 'Good effort! Keep practising!';
+    let msg = 'You answered ' + correctCount + ' out of ' + TOTAL + ' correctly (' + pct + '%).';
+    document.getElementById('win-emoji').textContent = emoji;
+    document.getElementById('win-title').textContent = title;
+    document.getElementById('win-msg').textContent = msg;
+    document.getElementById('final-score').textContent = 'Final Score: ' + correctCount + ' / ' + TOTAL;
+
+    const wl = document.getElementById('wrong-list');
+    if (wrongAnswers.length > 0) {
+      let html = '<h3>Questions to review:</h3>';
+      wrongAnswers.forEach(w => {
+        html += '<div class="wrong-item">' + w.q + ' = <strong>' + w.correct + '</strong> &nbsp;(you wrote ' + w.given + ')</div>';
+      });
+      wl.innerHTML = html;
+    } else {
+      wl.innerHTML = '';
+    }
+  }
+
+  function resetGame() {
+    document.getElementById('win-screen').classList.add('hidden');
+    document.getElementById('gameplay').classList.add('hidden');
+    document.getElementById('setup').classList.remove('hidden');
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      const sb = document.getElementById('submit-btn');
+      if (!sb.disabled && !document.getElementById('gameplay').classList.contains('hidden')) {
+        submitAnswer();
+      }
+    }
+  });
+
+  buildSetup();
+</script>

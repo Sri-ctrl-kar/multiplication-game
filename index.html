@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multiplication Race 🚗 | Fun Math for Students</title>
+  <meta name="description" content="A fun multiplication car race game for students! Answer 10 questions and drive your car to the finish line!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game">
+
+    <!-- HEADER -->
+    <div id="header">
+      <h1>Multiplication Race 🚗</h1>
+      <p>Answer 10 questions to drive your car to the finish line!</p>
+    </div>
+
+    <!-- SETUP SCREEN -->
+    <div id="setup">
+      <p>🔢 Choose a multiplication table to practise:</p>
+      <div id="table-select"></div>
+      <button id="start-btn" onclick="startGame()">🏁 Start Race!</button>
+    </div>
+
+    <!-- GAMEPLAY SCREEN -->
+    <div id="gameplay" class="hidden">
+
+      <!-- Score row -->
+      <div id="score-row">
+        <div class="score-card">
+          <div class="score-label">✅ Correct</div>
+          <div class="score-val" id="correct-count">0</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label">📚 Table</div>
+          <div class="score-val" id="table-display">-</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label">❓ Question</div>
+          <div class="score-val" id="q-count">1/10</div>
+        </div>
+      </div>
+
+      <!-- Road / Track -->
+      <div id="road">
+        <div id="track">
+          <div id="car-container" style="left:0%">
+            <span id="car">🚗</span>
+          </div>
+          <span id="flag">🏁</span>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div id="progress-bar">
+        <div id="progress-fill"></div>
+      </div>
+
+      <!-- Dot tracker -->
+      <div id="dot-row"></div>
+
+      <!-- Feedback -->
+      <div id="feedback"></div>
+
+      <!-- Question card -->
+      <div id="question-card">
+        <div id="question-label">What is the answer?</div>
+        <div id="question">_ × _ = ?</div>
+        <input
+          type="number"
+          id="answer-input"
+          min="0" max="1000"
+          placeholder="?"
+          autocomplete="off"
+        />
+        <button id="submit-btn" onclick="submitAnswer()">✔ Check Answer</button>
+      </div>
+
+    </div><!-- /gameplay -->
+
+    <!-- WIN SCREEN -->
+    <div id="win-screen" class="hidden">
+      <span id="win-emoji">🏆</span>
+      <div id="win-title"></div>
+      <div id="win-msg"></div>
+      <div id="final-score"></div>
+      <div id="wrong-list"></div>
+      <button id="play-again" onclick="resetGame()">🔄 Play Again</button>
+    </div>
+
+  </div><!-- /game -->
+
+  <script src="script.js"></script>
+</body>
+</html>
